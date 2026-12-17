@@ -18,6 +18,7 @@ with
         select
             *,
             year(current_date()) - year as car_age,
+            date_from_parts(year::int, 1, 1) as manufacture_date,
             case
                 when horsepower is null or horsepower = 0
                 then null
