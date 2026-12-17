@@ -38,4 +38,9 @@ clean-targets:         # directories to be removed by `dbt clean`
 models:
   dbt_gt_automotive:
     +schema: ANALYTICS
-    +materialized: view
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

@@ -3,17 +3,38 @@ version: 2
 models:
   - name: automobile_fact_table
     description: "One row per car listing enriched with calculated fields for pricing analysis"
+
+    # --- Semantic Layer (latest YAML spec) ---
+    semantic_model:
+      enabled: true
+    # The raw data has no date column, so manufacture_date is derived from `year`
+    # in automobile_fact_table.sql (Jan 1 of the manufacturing year).
+    agg_time_dimension: manufacture_date
+    # No unique key column exists, so declare a virtual primary entity.
+    primary_entity: listing
+
     columns:
       - name: make
         description: "Vehicle manufacturer"
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       - name: model
         description: "Vehicle model name"
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       - name: year
         description: "Manufacturing year of the vehicle"
+        data_tests:
+          - not_null
+      - name: manufacture_date
+        description: "Date built from the manufacturing year (January 1 of that year). Used as the Semantic Layer time dimension."
+        granularity: year
+        dimension:
+          type: time
         data_tests:
           - not_null
       - name: selling_price
@@ -34,10 +55,14 @@ models:
           - not_null
       - name: mileage_bucket
         description: "Mileage grouped into LOW under 20K, MEDIUM 20K-100K, HIGH over 100K"
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       - name: value_bucket
         description: "Selling price segment based on dataset price distribution. LOW, MID, or HIGH"
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       - name: condition_score
@@ -54,9 +79,47 @@ models:
         description: "Engine power output in HP. Nullable"
       - name: fuel_type
         description: "Type of fuel used by the vehicle"
+        dimension:
+          type: categorical
         data_tests:
           - not_null
       - name: drivetrain
         description: "Drivetrain type such as AWD, FWD, RWD"
+        dimension:
+          type: categorical
         data_tests:
           - not_null
+      - name: location
+        description: "State or region where the car was sold. Nullable"
+        dimension:
+          type: categorical
+      - name: body_type
+        description: "Vehicle body type such as SUV, Sedan, Truck. Nullable"
+        dimension:
+          type: categorical
+
+    metrics:
+      - name: listing_count
+        label: Listing count
+        description: "Number of car listings"
+        type: simple
+        agg: sum
+        expr: 1
+      - name: avg_selling_price
+        label: Average selling price
+        description: "Average listed selling price in USD"
+        type: simple
+        agg: average
+        expr: selling_price
+      - name: avg_mileage
+        label: Average mileage
+        description: "Average mileage across listings"
+        type: simple
+        agg: average
+        expr: mileage
+      - name: avg_condition_score
+        label: Average condition score
+        description: "Average condition score (0-100)"
+        type: simple
+        agg: average
+        expr: condition_score
