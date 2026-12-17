@@ -32,7 +32,7 @@ models:
           - not_null
       - name: manufacture_date
         description: "Date built from the manufacturing year (January 1 of that year). Used as the Semantic Layer time dimension."
-        granularity: year
+        granularity: day
         dimension:
           type: time
         data_tests:
